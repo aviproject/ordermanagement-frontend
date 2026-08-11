@@ -4,16 +4,11 @@ export interface ApiResponse<T> {
   message?: string;
 }
 
-export interface PaginationMeta {
+export interface PaginatedResponse<T> {
+  items: T[];
   total: number;
   page: number;
   limit: number;
-  totalPages: number;
-}
-
-export interface PaginatedResponse<T> {
-  data: T[];
-  meta: PaginationMeta;
 }
 
 export interface ApiError {

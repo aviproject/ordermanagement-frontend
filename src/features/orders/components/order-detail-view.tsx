@@ -87,7 +87,7 @@ export function OrderDetailView({ orderId }: OrderDetailViewProps) {
           {/* Main content */}
           <div className="lg:col-span-2 space-y-6">
             <OrderDetailsCard order={order} />
-            <OrderTimeline auditLog={order.auditLog} />
+            <OrderTimeline auditLog={order.auditLog ?? []} />
           </div>
 
           {/* Sidebar */}

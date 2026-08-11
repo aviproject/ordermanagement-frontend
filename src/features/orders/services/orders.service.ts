@@ -12,10 +12,11 @@ export const ordersService = {
   getAll: async (
     params: OrdersQueryParams
   ): Promise<PaginatedResponse<Order>> => {
-    const { data } = await apiClient.get<PaginatedResponse<Order>>('/orders', {
-      params: params,
-    });
-    return data;
+    const { data } = await apiClient.get<ApiResponse<PaginatedResponse<Order>>>(
+      '/orders',
+      { params }
+    );
+    return data.data;
   },
 
   getById: async (id: string): Promise<Order> => {

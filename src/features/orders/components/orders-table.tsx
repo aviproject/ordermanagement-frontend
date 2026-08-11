@@ -71,6 +71,11 @@ export function OrdersTable() {
 
   const { data, isLoading, isError, refetch } = useOrders(params);
 
+  const ordersList = data?.items ?? [];
+  const totalPages = data
+    ? Math.max(1, Math.ceil(data.total / data.limit))
+    : 1;
+
   const columns: ColumnDef<Order>[] = useMemo(
     () => [
       {
@@ -101,7 +106,7 @@ export function OrdersTable() {
       },
       {
         accessorKey: 'createdAt',
-        header: ({ column }) => (
+        header: () => (
           <button
             className="flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
             onClick={() => {
@@ -140,28 +145,13 @@ export function OrdersTable() {
     [sortOrder]
   );
 
-  // Safely extract data from the response regardless of exact backend shape
-  const ordersList = Array.isArray(data)
-    ? data
-    : (data as any)?.items || (data as any)?.data?.items || (data as any)?.data || [];
-
-  const totalCount = (data as any)?.meta?.total
-    ?? (data as any)?.total
-    ?? (data as any)?.data?.meta?.total
-    ?? (data as any)?.data?.total
-    ?? Math.ceil(ordersList.length / 10);
-
   const table = useReactTable({
     data: ordersList,
     columns,
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
-    pageCount: totalCount,
+    pageCount: totalPages,
   });
-
-  const handleToggleSort = () => {
-    setSortOrder((prev) => (prev === 'DESC' ? 'asc' : 'DESC'));
-  };
 
   return (
     <div className="space-y-4">
@@ -218,7 +208,7 @@ export function OrdersTable() {
           </div>
         ) : isError ? (
           <ErrorState onRetry={() => refetch()} />
-        ) : !data?.data?.length ? (
+        ) : ordersList.length === 0 ? (
           <EmptyState
             title="No orders found"
             message="Try adjusting your search or filters."
@@ -266,11 +256,11 @@ export function OrdersTable() {
       </Card>
 
       {/* Pagination */}
-      {data?.meta && data.meta.totalPages > 1 && (
+      {data && totalPages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            Showing page {data.meta.page} of {data.meta.totalPages}{' '}
-            ({data.meta.total} total orders)
+            Showing page {data.page} of {totalPages}{' '}
+            ({data.total} total orders)
           </p>
           <div className="flex items-center gap-2">
             <Button
@@ -289,7 +279,7 @@ export function OrdersTable() {
               variant="outline"
               size="sm"
               onClick={() => setPage((p) => p + 1)}
-              disabled={page >= (data?.meta?.totalPages ?? 1)}
+              disabled={page >= totalPages}
               className="cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />

@@ -12,7 +12,8 @@ export interface Order {
   description: string;
   status: OrderStatus;
   userId: string;
-  auditLog: AuditEntry[];
+  version?: number;
+  auditLog?: AuditEntry[];
   createdAt: string;
   updatedAt: string;
 }

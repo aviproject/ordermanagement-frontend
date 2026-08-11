@@ -13,16 +13,15 @@ export function useDashboardStats() {
       // Fetch all orders to derive stats client-side
       // (no dedicated stats endpoint per requirements)
       const response = await ordersService.getAll({ limit: 100 });
-      const responseData = response.data as any;
-      const orders = responseData?.items || responseData;
+      const orders = response.items;
 
       return {
-        total: orders.length,
-        pending: orders.filter((o: any) => o.status === OrderStatus.PENDING).length,
-        processing: orders.filter((o: any) => o.status === OrderStatus.PROCESSING).length,
-        shipped: orders.filter((o: any) => o.status === OrderStatus.SHIPPED).length,
-        delivered: orders.filter((o: any) => o.status === OrderStatus.DELIVERED).length,
-        cancelled: orders.filter((o: any) => o.status === OrderStatus.CANCELLED).length,
+        total: response.total,
+        pending: orders.filter((o) => o.status === OrderStatus.PENDING).length,
+        processing: orders.filter((o) => o.status === OrderStatus.PROCESSING).length,
+        shipped: orders.filter((o) => o.status === OrderStatus.SHIPPED).length,
+        delivered: orders.filter((o) => o.status === OrderStatus.DELIVERED).length,
+        cancelled: orders.filter((o) => o.status === OrderStatus.CANCELLED).length,
       };
     },
     staleTime: 60 * 1000, // 1 minute
